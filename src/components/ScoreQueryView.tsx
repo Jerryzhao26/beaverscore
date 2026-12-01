@@ -841,7 +841,7 @@ export const ScoreQueryView: React.FC = () => {
                   onChange={e => setEditingRecord({ ...editingRecord, maxScore: e.target.value === '' ? 0 : Number(e.target.value) })}
                   className="w-28 p-2 border border-slate-300 rounded-lg text-sm text-slate-800"
                 />
-                <p className="text-xs text-indigo-800">历史成绩若按 50 分制录入，请将满分改为 50，原始得分保持不变。保存后曲线和统计自动更新。</p>
+                <p className="text-xs text-indigo-800">历史成绩若选错了满分标准，请按原卷改为实际满分（如 40 或 50），原始得分保持不变。保存后百分制分数、曲线和统计自动更新。</p>
                 <p className="text-xs font-semibold text-indigo-800">
                   百分制：{getScorePercentage(editingRecord) === null ? '暂无有效得分' : `${roundScore(getScorePercentage(editingRecord)!)} 分`}
                 </p>

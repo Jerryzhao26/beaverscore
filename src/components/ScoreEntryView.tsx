@@ -139,7 +139,7 @@ export const ScoreEntryView: React.FC<{ onNavigateToQuery?: () => void; onNaviga
       const allowedUnits = examCategory === 'public_school' ? PUBLIC_SCHOOL_EXAM_UNITS : units;
       setSelectedUnit(allowedUnits.includes(draft?.selectedUnit) ? draft.selectedUnit : allowedUnits[0] || 'U1 (Unit 1)');
       setExamDate(draft?.examDate || getLocalDate());
-      setMaxScore([50,100,120,150].includes(draft?.maxScore) ? draft.maxScore : 100);
+      setMaxScore([40,50,100,120,150].includes(draft?.maxScore) ? draft.maxScore : 100);
     }
     const roster = students.filter(student => student.classId === selectedClassId && student.status !== 'suspended');
     setRows(previous => restoreEntryRows(roster, changedClass ? draft?.rows : previous));
@@ -693,16 +693,17 @@ export const ScoreEntryView: React.FC<{ onNavigateToQuery?: () => void; onNaviga
               onChange={e => setMaxScore(Number(e.target.value))}
               className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-md text-xs font-semibold text-slate-700 cursor-pointer"
             >
+              <option value={40}>40 分制</option>
+              <option value={50}>50 分制</option>
               <option value={100}>100 分制</option>
               <option value={120}>120 分制</option>
               <option value={150}>150 分制</option>
-              <option value={50}>50 分制</option>
             </select>
           </div>
         </div>
       </div>
 
-      <p className="text-xs text-indigo-700">请选择本次考试满分，再按原卷录入。50 分制的 45 分会自动折算为 90 分，曲线与统计统一使用百分制，原始分数保留。</p>
+      <p className="text-xs text-indigo-700">请选择本次考试满分，再按原卷录入。40 分制的 36 分、50 分制的 45 分都会自动折算为 90 分，曲线与统计统一使用百分制，原始分数保留。</p>
 
       {/* Quick Batch Toolkit Bar */}
       <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">

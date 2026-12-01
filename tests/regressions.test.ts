@@ -210,3 +210,22 @@ test('50-point entries and corrected historical maxima yield a consistent 100-po
   assert.equal(getScorePercentage({ ...entry, attendance: 'absent', score: null }), null);
   assert.throws(() => prepareScoreBatch([score('too-high', 51, 50)], []), /无效/);
 });
+
+
+test('40-point entries and correcting an erroneous 50-point maximum preserve raw marks', () => {
+  const entry = score('forty', 36, 40, '2026-12-01');
+  const saved = prepareScoreBatch([entry], [], { syncToCloud: false })[0];
+  assert.equal(saved.score, 36);
+  assert.equal(saved.maxScore, 40);
+  assert.equal(getScorePercentage(saved), 90);
+  assert.equal(getScorePercentage(score('full', 40, 40)), 100);
+  assert.equal(getScorePercentage(score('zero', 0, 40)), 0);
+  assert.throws(() => prepareScoreBatch([score('too-high', 41, 40)], []), /无效/);
+  const mistaken = { ...entry, maxScore: 50 };
+  assert.equal(getScorePercentage(mistaken), 72);
+  const corrected = prepareScoreBatch([{ ...mistaken, maxScore: 40 }], [mistaken], { duplicateMode: 'update' })[0];
+  assert.equal(corrected.id, mistaken.id);
+  assert.equal(corrected.score, 36);
+  assert.equal(getScorePercentage(corrected), 90);
+  assert.equal(calculateStudentStats([student], [corrected])[0].averageScore, 90);
+});
