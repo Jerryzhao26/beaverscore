@@ -62,6 +62,17 @@ export const ScoreEntryView: React.FC<{ onNavigateToQuery?: () => void; onNaviga
   const [selectedClassId, setSelectedClassId] = useState<string>(() => {
     try { const saved = JSON.parse(localStorage.getItem('beaverscore_entry_selection_v1') || '{}').selectedClassId; return classes.some(c => c.id === saved) ? saved : classes[0]?.id || ''; } catch { return classes[0]?.id || ''; }
   });
+  const [classLevelFilter, setClassLevelFilter] = useState('all');
+  const [classTeacherFilter, setClassTeacherFilter] = useState('all');
+  const classFilterLevels = [...new Set([...levels, ...classes.map(cls => cls.currentLevel || cls.level).filter(Boolean)])];
+  const classFilterTeachers = [...new Set([...teachers, ...classes.map(cls => cls.teacherName).filter(Boolean)])];
+  const filteredClasses = classes.filter(cls =>
+    (classLevelFilter === 'all' || (cls.currentLevel || cls.level) === classLevelFilter) &&
+    (classTeacherFilter === 'all' || cls.teacherName === classTeacherFilter)
+  );
+  const currentClassOutsideFilter = classes.find(cls => cls.id === selectedClassId) &&
+    !filteredClasses.some(cls => cls.id === selectedClassId);
+
   const [selectedLevel, setSelectedLevel] = useState<string>('BF1');
   const [selectedUnit, setSelectedUnit] = useState<string>('U1 (Unit 1)');
   const [examDate, setExamDate] = useState<string>(() => getLocalDate());
@@ -556,6 +567,38 @@ export const ScoreEntryView: React.FC<{ onNavigateToQuery?: () => void; onNaviga
           </div>
         </div>
 
+        <div className="mt-5 pt-4 border-t border-slate-100 space-y-2">
+          <div className="flex flex-wrap items-end gap-3">
+            <label htmlFor="class-level-filter-entry" className="text-xs font-semibold text-slate-700">
+              <span className="block mb-1.5">按班级级别筛选</span>
+              <select id="class-level-filter-entry" value={classLevelFilter} disabled={isSaving}
+                onChange={event => setClassLevelFilter(event.target.value)}
+                className="bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                <option value="all">全部级别</option>
+                {classFilterLevels.map(level => <option key={level} value={level}>{level}</option>)}
+              </select>
+            </label>
+            <label htmlFor="class-teacher-filter-entry" className="text-xs font-semibold text-slate-700">
+              <span className="block mb-1.5">按班级教师筛选</span>
+              <select id="class-teacher-filter-entry" value={classTeacherFilter} disabled={isSaving}
+                onChange={event => setClassTeacherFilter(event.target.value)}
+                className="bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                <option value="all">全部教师</option>
+                {classFilterTeachers.map(teacher => <option key={teacher} value={teacher}>{teacher}</option>)}
+              </select>
+            </label>
+            <span className="py-2 text-xs text-slate-500" aria-live="polite">待选班级：{filteredClasses.length} / {classes.length} 个</span>
+            {(classLevelFilter !== 'all' || classTeacherFilter !== 'all') && (
+              <button type="button" disabled={isSaving} onClick={() => { setClassLevelFilter('all'); setClassTeacherFilter('all'); }}
+                className="px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 rounded-lg cursor-pointer">
+                清除筛选
+              </button>
+            )}
+          </div>
+          {filteredClasses.length === 0 && <p className="text-xs text-amber-700" role="status">没有匹配的班级，请调整级别或教师筛选。</p>}
+          {currentClassOutsideFilter && <p className="text-xs text-indigo-700">当前录入班级不在筛选结果内。请在下方“考核班级”中选择要切换的班级，当前草稿会保留。</p>}
+        </div>
+
         {/* Form Exam Dimensions Config */}
         <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
@@ -569,7 +612,13 @@ export const ScoreEntryView: React.FC<{ onNavigateToQuery?: () => void; onNaviga
               onChange={e => setSelectedClassId(e.target.value)}
               className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition cursor-pointer"
             >
-              {classes.map(c => (
+              {currentClassOutsideFilter && (
+                <option value={selectedClassId} disabled>
+                  当前录入：{classLabel(classes.find(cls => cls.id === selectedClassId)!)}（不在筛选结果中）
+                </option>
+              )}
+              {filteredClasses.length === 0 && <option value="" disabled>没有匹配的班级</option>}
+              {filteredClasses.map(c => (
                 <option key={c.id} value={c.id}>
                   {classLabel(c)}
                 </option>
